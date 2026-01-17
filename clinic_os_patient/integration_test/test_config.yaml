@@ -1,0 +1,14 @@
+# Integration Test Configuration
+# Run with: flutter test integration_test/booking_flow_test.dart
+
+# Test Configuration
+timeout: 10m
+
+# Test Environment
+test_on: flutter
+
+# Test Setup
+setup_all:
+  # Initialize Firebase for testing
+  - command: flutter pub get
+  - command: flutter test --version

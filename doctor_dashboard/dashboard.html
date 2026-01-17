@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClinicOS - Doctor Dashboard</title>
+    <link rel="stylesheet" href="styles/dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-stethoscope"></i>
+                <span>ClinicOS</span>
+            </div>
+            
+            <div class="nav-menu">
+                <a href="#" class="nav-link active">
+                    <i class="fas fa-home"></i>
+                    Dashboard
+                </a>
+                <a href="appointments.html" class="nav-link">
+                    <i class="fas fa-calendar-alt"></i>
+                    Appointments
+                </a>
+            </div>
+            
+            <div class="nav-profile">
+                <div class="profile-info">
+                    <span class="profile-name" id="doctorName">Dr. Loading...</span>
+                    <span class="profile-specialty" id="doctorSpecialty">Loading...</span>
+                </div>
+                <div class="profile-avatar">
+                    <i class="fas fa-user-md"></i>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1 class="hero-title">
+                        Welcome back, <span id="heroName">Doctor</span>! 👋
+                    </h1>
+                    <p class="hero-subtitle">
+                        Manage your practice efficiently with our comprehensive dashboard
+                    </p>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="todayAppointments">0</h3>
+                            <p>Today's Appointments</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="upcomingAppointments">0</h3>
+                            <p>Upcoming This Week</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalPatients">0</h3>
+                            <p>Total Patients</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Doctor Profile Section -->
+        <section class="profile-section">
+            <div class="section-header">
+                <h2>
+                    <i class="fas fa-user-md"></i>
+                    Doctor Profile
+                </h2>
+                <button class="edit-btn" onclick="showEditProfileModal()">
+                    <i class="fas fa-edit"></i>
+                    Edit Profile
+                </button>
+            </div>
+            
+            <div class="profile-card">
+                <div class="profile-main">
+                    <div class="profile-avatar-large">
+                        <i class="fas fa-user-md"></i>
+                        <div class="avatar-badge">
+                            <i class="fas fa-check"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="profile-details">
+                        <h3 id="profileName">Dr. Loading...</h3>
+                        <p class="profile-specialty-large" id="profileSpecialty">Loading...</p>
+                        <div class="profile-rating">
+                            <div class="stars">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <span>4.9 (127 reviews)</span>
+                        </div>
+                        
+                        <div class="profile-info-grid">
+                            <div class="info-item">
+                                <i class="fas fa-graduation-cap"></i>
+                                <div>
+                                    <span class="info-label">Experience</span>
+                                    <span class="info-value">8+ Years</span>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <div>
+                                    <span class="info-label">Location</span>
+                                    <span class="info-value">Delhi, India</span>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-phone"></i>
+                                <div>
+                                    <span class="info-label">Contact</span>
+                                    <span class="info-value">+91 98765 43210</span>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-envelope"></i>
+                                <div>
+                                    <span class="info-label">Email</span>
+                                    <span class="info-value" id="profileEmail">doctor@clinicos.com</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="profile-actions">
+                    <button class="action-btn primary" onclick="window.location.href='appointments.html'">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Manage Appointments</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                    
+                    <button class="action-btn secondary">
+                        <i class="fas fa-chart-line"></i>
+                        <span>View Analytics</span>
+                    </button>
+                    
+                    <button class="action-btn secondary">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="quick-actions">
+            <div class="section-header">
+                <h2>
+                    <i class="fas fa-bolt"></i>
+                    Quick Actions
+                </h2>
+            </div>
+            
+            <div class="actions-grid">
+                <div class="action-card" onclick="window.location.href='appointments.html'">
+                    <div class="action-icon">
+                        <i class="fas fa-calendar-plus"></i>
+                    </div>
+                    <h3>Schedule Appointment</h3>
+                    <p>Book new appointments for patients</p>
+                    <div class="action-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+                
+                <div class="action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <h3>Add Patient</h3>
+                    <p>Register new patients to your practice</p>
+                    <div class="action-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+                
+                <div class="action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-prescription-bottle-alt"></i>
+                    </div>
+                    <h3>Prescriptions</h3>
+                    <p>Manage and create prescriptions</p>
+                    <div class="action-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+                
+                <div class="action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-file-medical"></i>
+                    </div>
+                    <h3>Medical Records</h3>
+                    <p>Access patient medical history</p>
+                    <div class="action-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Edit Profile Modal -->
+    <div class="modal" id="editProfileModal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-user-edit"></i>
+                    Edit Profile
+                </h3>
+                <button class="close-btn" onclick="closeModal('editProfileModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form class="modal-form" id="editProfileForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="doctorNameEdit">Full Name *</label>
+                        <input type="text" id="doctorNameEdit" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="doctorSpecialtyEdit">Specialty *</label>
+                        <input type="text" id="doctorSpecialtyEdit" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="doctorCityEdit">City *</label>
+                        <input type="text" id="doctorCityEdit" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="doctorFeeEdit">Consultation Fee (₹) *</label>
+                        <input type="number" id="doctorFeeEdit" required min="0">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="doctorStartTimeEdit">Start Time *</label>
+                        <input type="time" id="doctorStartTimeEdit" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="doctorEndTimeEdit">End Time *</label>
+                        <input type="time" id="doctorEndTimeEdit" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="doctorBioEdit">Bio</label>
+                    <textarea id="doctorBioEdit" rows="3" placeholder="Brief description about yourself..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="doctorPhotoEdit">Profile Photo</label>
+                    <input type="file" id="doctorPhotoEdit" accept="image/*">
+                    <small style="color: #64748b; font-size: 12px;">Upload a professional photo (max 5MB)</small>
+                </div>
+                
+                <div class="form-group">
+                    <label>Working Days</label>
+                    <div class="working-days-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; margin-top: 8px;">
+                        <label style="display: flex; align-items: center; gap: 8px; font-weight: normal;">
+                            <input type="checkbox" value="Monday" class="working-day-checkbox">
+                            Monday
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; font-weight: normal;">
+                            <input type="checkbox" value="Tuesday" class="working-day-checkbox">
+                            Tuesday
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; font-weight: normal;">
+                            <input type="checkbox" value="Wednesday" class="working-day-checkbox">
+                            Wednesday
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; font-weight: normal;">
+                            <input type="checkbox" value="Thursday" class="working-day-checkbox">
+                            Thursday
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; font-weight: normal;">
+                            <input type="checkbox" value="Friday" class="working-day-checkbox">
+                            Friday
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; font-weight: normal;">
+                            <input type="checkbox" value="Saturday" class="working-day-checkbox">
+                            Saturday
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; font-weight: normal;">
+                            <input type="checkbox" value="Sunday" class="working-day-checkbox">
+                            Sunday
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="action-btn secondary" onclick="closeModal('editProfileModal')">
+                        Cancel
+                    </button>
+                    <button type="submit" class="action-btn primary">
+                        <i class="fas fa-save"></i>
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button class="fab" onclick="window.location.href='appointments.html'">
+        <i class="fas fa-calendar-alt"></i>
+    </button>
+
+    <!-- Firebase App (the core Firebase SDK) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <!-- Add Firebase products that you want to use -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+    <!-- Your Firebase config and initialization -->
+    <script src="firebase-config.js"></script>
+    <script src="scripts/dashboard-fixed.js"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+# ============================================
+# SENSITIVE FILES - NEVER COMMIT THESE!
+# ============================================
+
+# Firebase Admin SDK keys (contains private keys)
+**/firebase-adminsdk*.json
+**/*firebase-adminsdk*.json
+
+# Google Services (contains API keys)
+**/google-services.json
+**/GoogleService-Info.plist
+
+# Firebase configuration files (contains API keys)
+**/firebase-config.js
+firebase-config.js
+
+# Environment variables (contains secrets)
+.env
+.env.local
+.env.*.local
+**/.env
+**/.env.local
+
+# ============================================
+# BUILD ARTIFACTS
+# ============================================
+
+# Flutter/Dart
+**/build/
+**/dist/
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.packages
+**/pubspec.lock
+**/.flutter-plugins-dependencies
+
+# Android
+**/android/build/
+**/android/.gradle/
+**/android/captures/
+**/android/local.properties
+**/android/app/build/
+
+# iOS
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/Flutter.podspec
+**/ios/.generated/
+
+# Web
+**/web/build/
+
+# ============================================
+# IDE & EDITOR FILES
+# ============================================
+
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.iml
+*.ipr
+*.iws
+.DS_Store
+
+# ============================================
+# OS FILES
+# ============================================
+
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============================================
+# LOGS & TEMPORARY FILES
+# ============================================
+
+*.log
+*.tmp
+*.temp
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ============================================
+# KEEP THESE (Examples for other developers)
+# ============================================
+
+# Allow example/template files
+!.env.example
+!**/.env.example
+!firebase-config.example.js
+!**/firebase-config.example.js

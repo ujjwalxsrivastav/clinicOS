@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClinicOS - Appointments Management</title>
+    <link rel="stylesheet" href="styles/appointments.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-stethoscope"></i>
+                <span>ClinicOS</span>
+            </div>
+            
+            <div class="nav-menu">
+                <a href="dashboard.html" class="nav-link">
+                    <i class="fas fa-home"></i>
+                    Dashboard
+                </a>
+                <a href="#" class="nav-link active">
+                    <i class="fas fa-calendar-alt"></i>
+                    Appointments
+                </a>
+            </div>
+            
+            <div class="nav-profile">
+                <div class="profile-info">
+                    <span class="profile-name" id="doctorName">Dr. Loading...</span>
+                    <span class="profile-specialty" id="doctorSpecialty">Loading...</span>
+                </div>
+                <div class="profile-avatar">
+                    <i class="fas fa-user-md"></i>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header Section -->
+        <section class="header-section">
+            <div class="header-content">
+                <div class="header-text">
+                    <h1 class="page-title">
+                        <i class="fas fa-calendar-alt"></i>
+                        Appointments Management
+                    </h1>
+                    <p class="page-subtitle">
+                        Manage and track all your patient appointments
+                    </p>
+                </div>
+                
+                <div class="header-actions">
+                    <button class="action-btn secondary" onclick="exportAppointments()">
+                        <i class="fas fa-download"></i>
+                        Export
+                    </button>
+                    <button class="action-btn primary" onclick="showAddAppointmentModal()">
+                        <i class="fas fa-plus"></i>
+                        New Appointment
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search and Filter Section -->
+        <section class="search-section">
+            <div class="search-container">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search by patient name, phone, or appointment ID..." onkeyup="searchAppointments()">
+                    <button class="clear-search" onclick="clearSearch()" style="display: none;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <div class="filter-tabs">
+                    <button class="filter-tab active" data-filter="all" onclick="filterAppointments('all')">
+                        <i class="fas fa-list"></i>
+                        All
+                        <span class="count" id="allCount">0</span>
+                    </button>
+                    <button class="filter-tab" data-filter="today" onclick="filterAppointments('today')">
+                        <i class="fas fa-calendar-day"></i>
+                        Today
+                        <span class="count" id="todayCount">0</span>
+                    </button>
+                    <button class="filter-tab" data-filter="upcoming" onclick="filterAppointments('upcoming')">
+                        <i class="fas fa-clock"></i>
+                        Upcoming
+                        <span class="count" id="upcomingCount">0</span>
+                    </button>
+                    <button class="filter-tab" data-filter="completed" onclick="filterAppointments('completed')">
+                        <i class="fas fa-check-circle"></i>
+                        Completed
+                        <span class="count" id="completedCount">0</span>
+                    </button>
+                    <button class="filter-tab" data-filter="cancelled" onclick="filterAppointments('cancelled')">
+                        <i class="fas fa-times-circle"></i>
+                        Cancelled
+                        <span class="count" id="cancelledCount">0</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Appointments List -->
+        <section class="appointments-section">
+            <div class="appointments-container">
+                <div class="appointments-header">
+                    <h2>
+                        <span id="currentFilterTitle">All Appointments</span>
+                        <span class="appointments-count" id="appointmentsCount">(0)</span>
+                    </h2>
+                    
+                    <div class="view-options">
+                        <button class="view-btn active" data-view="card" onclick="changeView('card')">
+                            <i class="fas fa-th-large"></i>
+                        </button>
+                        <button class="view-btn" data-view="list" onclick="changeView('list')">
+                            <i class="fas fa-list"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Loading State -->
+                <div class="loading-state" id="loadingState">
+                    <div class="loading-spinner"></div>
+                    <p>Loading appointments...</p>
+                </div>
+                
+                <!-- Empty State -->
+                <div class="empty-state" id="emptyState" style="display: none;">
+                    <div class="empty-icon">
+                        <i class="fas fa-calendar-times"></i>
+                    </div>
+                    <h3>No appointments found</h3>
+                    <p>No appointments match your current search or filter criteria.</p>
+                    <button class="action-btn primary" onclick="showAddAppointmentModal()">
+                        <i class="fas fa-plus"></i>
+                        Schedule First Appointment
+                    </button>
+                </div>
+                
+                <!-- Appointments Grid -->
+                <div class="appointments-grid" id="appointmentsGrid">
+                    <!-- Appointments will be loaded here -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Add Appointment Modal -->
+    <div class="modal" id="addAppointmentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-calendar-plus"></i>
+                    Schedule New Appointment
+                </h3>
+                <button class="close-btn" onclick="closeModal('addAppointmentModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form class="modal-form" id="addAppointmentForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="patientName">Patient Name *</label>
+                        <input type="text" id="patientName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="patientPhone">Phone Number *</label>
+                        <input type="tel" id="patientPhone" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="appointmentDate">Date *</label>
+                        <input type="date" id="appointmentDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="appointmentTime">Time *</label>
+                        <input type="time" id="appointmentTime" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="appointmentType">Appointment Type</label>
+                    <select id="appointmentType">
+                        <option value="consultation">Consultation</option>
+                        <option value="followup">Follow-up</option>
+                        <option value="checkup">Regular Check-up</option>
+                        <option value="emergency">Emergency</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="appointmentNotes">Notes (Optional)</label>
+                    <textarea id="appointmentNotes" rows="3" placeholder="Any additional notes or symptoms..."></textarea>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="action-btn secondary" onclick="closeModal('addAppointmentModal')">
+                        Cancel
+                    </button>
+                    <button type="submit" class="action-btn primary">
+                        <i class="fas fa-calendar-plus"></i>
+                        Schedule Appointment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Appointment Details Modal -->
+    <div class="modal" id="appointmentDetailsModal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-calendar-alt"></i>
+                    Appointment Details
+                </h3>
+                <button class="close-btn" onclick="closeModal('appointmentDetailsModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="appointment-details" id="appointmentDetailsContent">
+                <!-- Details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Prescription Modal -->
+    <div class="modal" id="prescriptionModal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-prescription"></i>
+                    Write Prescription
+                </h3>
+                <button class="close-btn" onclick="closeModal('prescriptionModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form class="modal-form" id="prescriptionForm">
+                <div class="patient-info-header" id="prescriptionPatientInfo" style="background: #f8fafc; padding: 16px; border-radius: 12px; margin-bottom: 24px;">
+                    <!-- Patient info will be loaded here -->
+                </div>
+                
+                <div class="form-group">
+                    <label for="prescriptionDiagnosis">Diagnosis *</label>
+                    <textarea id="prescriptionDiagnosis" rows="2" placeholder="Enter diagnosis..." required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="prescriptionSymptoms">Symptoms</label>
+                    <textarea id="prescriptionSymptoms" rows="2" placeholder="Patient symptoms..."></textarea>
+                </div>
+                
+                <div class="medications-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <label style="font-weight: 600; color: #374151; font-size: 14px;">Medications</label>
+                        <button type="button" class="action-btn secondary" onclick="addMedication()" style="padding: 8px 16px; font-size: 12px;">
+                            <i class="fas fa-plus"></i>
+                            Add Medicine
+                        </button>
+                    </div>
+                    <div id="medicationsContainer">
+                        <!-- Medications will be added here -->
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="prescriptionInstructions">General Instructions</label>
+                    <textarea id="prescriptionInstructions" rows="3" placeholder="General care instructions, lifestyle advice, etc."></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="prescriptionFollowUp">Follow-up Date</label>
+                        <input type="date" id="prescriptionFollowUp">
+                    </div>
+                    <div class="form-group">
+                        <label for="prescriptionNotes">Doctor's Notes</label>
+                        <textarea id="prescriptionNotes" rows="2" placeholder="Private notes (not visible to patient)"></textarea>
+                    </div>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="action-btn secondary" onclick="closeModal('prescriptionModal')">
+                        Cancel
+                    </button>
+                    <button type="button" class="action-btn secondary" onclick="previewPrescription()">
+                        <i class="fas fa-eye"></i>
+                        Preview
+                    </button>
+                    <button type="submit" class="action-btn primary">
+                        <i class="fas fa-save"></i>
+                        Save Prescription
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button class="fab" onclick="showAddAppointmentModal()">
+        <i class="fas fa-plus"></i>
+    </button>
+
+    <!-- Firebase CDN Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+    
+    <!-- Firebase Config -->
+    <script src="firebase-config.js"></script>
+    
+    <!-- Appointments Script -->
+    <script src="scripts/appointments-fixed.js"></script>
+</body>
+</html>

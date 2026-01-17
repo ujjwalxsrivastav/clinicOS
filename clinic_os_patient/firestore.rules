@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /doctors/{docId} {
+      // Allow authenticated users to read doctor details
+      allow read: if request.auth != null;
+      // Only allow writes from admin/seed script, not from client
+      allow write: if false;
+
+      // Allow managing favorites subcollection for authenticated users
+      match /favorites/{userId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    match /patients/{uid} {
+      // Patients can only read/write their own data
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      // Allow access to patient's favorite doctors
+      match /favorites/{docId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
+    match /appointments/{appointmentId} {
+      // Allow creating appointments if authenticated and patient ID matches
+      allow create: if request.auth != null && 
+        request.resource.data.patientId == request.auth.uid;
+
+      // Allow reading if user is the patient or doctor
+      allow read: if request.auth != null && (
+        resource.data.patientId == request.auth.uid || 
+        resource.data.doctorId in get(/databases/$(database)/documents/doctors).data
+      );
+      
+      // Require cloud function/admin for status changes
+      allow update, delete: if false;
+    }
+
+    // Hospital listing for emergency feature
+    match /hospitals/{hospitalId} {
+      allow read: if request.auth != null;
+      allow write: if false; // Admin only
+    }
+  }
+}

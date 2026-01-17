@@ -1,0 +1,29 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "clinicos-31ab0",
+          "appId": "1:1062752469065:android:5aea682dcf6570e05c3f98",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "clinicos-31ab0",
+          "configurations": {
+            "android": "1:1062752469065:android:5aea682dcf6570e05c3f98",
+            "ios": "1:1062752469065:ios:78b335140f1f0c575c3f98",
+            "macos": "1:1062752469065:ios:78b335140f1f0c575c3f98",
+            "web": "1:1062752469065:web:34d29f4049f996495c3f98",
+            "windows": "1:1062752469065:web:8fb367a4aee175915c3f98"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}

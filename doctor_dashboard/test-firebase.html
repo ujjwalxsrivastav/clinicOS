@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firebase Connection Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .status {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        .success { background: #d1fae5; color: #065f46; border: 1px solid #10b981; }
+        .error { background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; }
+        .info { background: #dbeafe; color: #1e40af; border: 1px solid #3b82f6; }
+        .loading { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover { background: #2563eb; }
+        #results { margin-top: 20px; }
+        .data-item {
+            background: #f8fafc;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 6px;
+            border-left: 4px solid #3b82f6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔥 Firebase Connection Test</h1>
+        <p>This page tests the Firebase connection and displays real-time data from your Clinicos database.</p>
+        
+        <div>
+            <button onclick="testFirebaseConnection()">Test Firebase Connection</button>
+            <button onclick="loadDoctors()">Load Doctors</button>
+            <button onclick="loadAppointments()">Load Appointments</button>
+            <button onclick="testRealtimeUpdates()">Test Real-time Updates</button>
+        </div>
+        
+        <div id="results"></div>
+    </div>
+
+    <!-- Firebase CDN Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+    
+    <!-- Firebase Config -->
+    <script src="firebase-config.js"></script>
+    <script>
+        let unsubscribeFunction = null;
+
+        function addStatus(message, type = 'info') {
+            const results = document.getElementById('results');
+            const status = document.createElement('div');
+            status.className = `status ${type}`;
+            status.innerHTML = `<strong>${new Date().toLocaleTimeString()}</strong>: ${message}`;
+            results.appendChild(status);
+            results.scrollTop = results.scrollHeight;
+        }
+
+        function waitForFirebase() {
+            return new Promise((resolve) => {
+                const checkFirebase = () => {
+                    if (window.db && window.firebaseServices) {
+                        resolve();
+                    } else {
+                        setTimeout(checkFirebase, 100);
+                    }
+                };
+                checkFirebase();
+            });
+        }
+
+        async function testFirebaseConnection() {
+            addStatus('Testing Firebase connection...', 'loading');
+            
+            try {
+                await waitForFirebase();
+                addStatus('✅ Firebase initialized successfully!', 'success');
+                addStatus(`Database: ${window.db.app.options.projectId}`, 'info');
+            } catch (error) {
+                addStatus(`❌ Firebase connection failed: ${error.message}`, 'error');
+            }
+        }
+
+        async function loadDoctors() {
+            addStatus('Loading doctors from Firebase...', 'loading');
+            
+            try {
+                await waitForFirebase();
+                const { collection, getDocs } = window.firebaseServices;
+                const doctorsRef = collection(window.db, 'doctors');
+                const querySnapshot = await getDocs(doctorsRef);
+                
+                if (querySnapshot.empty) {
+                    addStatus('⚠️ No doctors found in database. Please run the seed script first.', 'error');
+                    return;
+                }
+                
+                addStatus(`✅ Found ${querySnapshot.size} doctors:`, 'success');
+                
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+                    const doctorDiv = document.createElement('div');
+                    doctorDiv.className = 'data-item';
+                    doctorDiv.innerHTML = `
+                        <strong>ID:</strong> ${doc.id}<br>
+                        <strong>Name:</strong> ${data.name}<br>
+                        <strong>Specialty:</strong> ${data.specialty}<br>
+                        <strong>City:</strong> ${data.city}<br>
+                        <strong>Fee:</strong> ₹${data.fee}
+                    `;
+                    document.getElementById('results').appendChild(doctorDiv);
+                });
+                
+            } catch (error) {
+                addStatus(`❌ Error loading doctors: ${error.message}`, 'error');
+            }
+        }
+
+        async function loadAppointments() {
+            addStatus('Loading appointments from Firebase...', 'loading');
+            
+            try {
+                await waitForFirebase();
+                const { collection, getDocs, orderBy, query } = window.firebaseServices;
+                const appointmentsRef = collection(window.db, 'appointments');
+                const appointmentsQuery = query(appointmentsRef, orderBy('date', 'desc'));
+                const querySnapshot = await getDocs(appointmentsQuery);
+                
+                if (querySnapshot.empty) {
+                    addStatus('⚠️ No appointments found in database.', 'info');
+                    return;
+                }
+                
+                addStatus(`✅ Found ${querySnapshot.size} appointments:`, 'success');
+                
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+                    const appointmentDiv = document.createElement('div');
+                    appointmentDiv.className = 'data-item';
+                    appointmentDiv.innerHTML = `
+                        <strong>ID:</strong> ${doc.id}<br>
+                        <strong>Doctor:</strong> ${data.doctorId}<br>
+                        <strong>Patient:</strong> ${data.patientName || 'Unknown'}<br>
+                        <strong>Date:</strong> ${data.date?.toDate ? data.date.toDate().toLocaleDateString() : 'Invalid date'}<br>
+                        <strong>Time:</strong> ${data.startTime} - ${data.endTime}<br>
+                        <strong>Status:</strong> ${data.status}<br>
+                        <strong>Fee:</strong> ₹${data.fee}
+                    `;
+                    document.getElementById('results').appendChild(appointmentDiv);
+                });
+                
+            } catch (error) {
+                addStatus(`❌ Error loading appointments: ${error.message}`, 'error');
+            }
+        }
+
+        async function testRealtimeUpdates() {
+            addStatus('Setting up real-time appointments listener...', 'loading');
+            
+            try {
+                await waitForFirebase();
+                
+                // Clean up previous listener
+                if (unsubscribeFunction) {
+                    unsubscribeFunction();
+                }
+                
+                const { collection, onSnapshot, orderBy, query } = window.firebaseServices;
+                const appointmentsRef = collection(window.db, 'appointments');
+                const appointmentsQuery = query(appointmentsRef, orderBy('date', 'desc'));
+                
+                unsubscribeFunction = onSnapshot(appointmentsQuery, (querySnapshot) => {
+                    addStatus(`🔄 Real-time update: ${querySnapshot.size} appointments`, 'info');
+                }, (error) => {
+                    addStatus(`❌ Real-time listener error: ${error.message}`, 'error');
+                });
+                
+                addStatus('✅ Real-time listener active! Try booking an appointment in the app.', 'success');
+                
+            } catch (error) {
+                addStatus(`❌ Error setting up real-time updates: ${error.message}`, 'error');
+            }
+        }
+
+        // Auto-test connection on load
+        window.addEventListener('load', () => {
+            setTimeout(testFirebaseConnection, 1000);
+        });
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (unsubscribeFunction) {
+                unsubscribeFunction();
+            }
+        });
+    </script>
+</body>
+</html>
